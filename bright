@@ -1,0 +1,52 @@
+#!/bin/bash
+
+# Usage: script.sh [+|-] [percentage]
+# Default percentage is 20 if not specified
+
+operation=$1
+percentage=${2:-20}
+
+# Validate inputs
+if [[ "$operation" != "+" && "$operation" != "-" ]]; then
+    echo "Usage: $0 [+|-] [percentage]"
+    echo "Use + to increase or - to decrease brightness"
+    exit 1
+fi
+
+if ! [[ "$percentage" =~ ^[0-9]+$ ]] || [ "$percentage" -lt 0 ] || [ "$percentage" -gt 100 ]; then
+    echo "Error: Percentage must be between 0-100"
+    exit 1
+fi
+
+# Get the active monitor from Hyprland
+get_active_display() {
+    # Get active monitor name from hyprctl
+    active_monitor=$(hyprctl monitors -j | jq -r '.[] | select(.focused == true) | .name')
+    
+    # Map monitor names to ddcutil display numbers
+    # You'll need to adjust these mappings based on your setup
+    case "$active_monitor" in
+        "DP-1"|"HDMI-A-1") echo 1 ;;
+        "DP-2"|"HDMI-A-2") echo 2 ;;
+        *) echo 1 ;; # Default to display 1 if unknown
+    esac
+}
+
+# Get the display number for the active monitor
+display=$(get_active_display)
+
+# Get current brightness (parse the current value, not max value)
+current=$(ddcutil --display=$display --sleep-multiplier 0.1 getvcp 10 | grep -oP 'current value =\s*\K\d+')
+
+# Calculate new brightness
+if [[ "$operation" == "+" ]]; then
+    new=$((current + percentage))
+    [[ $new -gt 100 ]] && new=100
+else
+    new=$((current - percentage))
+    [[ $new -lt 0 ]] && new=0
+fi
+
+# Set new brightness
+ddcutil --display=$display --sleep-multiplier 0.1 setvcp 10 $new
+echo "Display $display: $current% → $new%"
