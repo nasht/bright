@@ -1,6 +1,6 @@
 # Hyprland External Monitor Brightness Control
 
-A simple bash script to control external monitor brightness using DDC/CI commands in Hyprland. Adjusts brightness only on the currently focused monitor.
+A simple vibe-coded bash script to control external monitor brightness using DDC/CI commands in Hyprland. Adjusts brightness only on the currently focused monitor.
 
 ## Features
 
@@ -95,21 +95,13 @@ Add these keybindings to your `~/.config/hypr/hyprland.conf`:
 
 ```conf
 # Monitor brightness controls
-bind = , XF86MonBrightnessUp, exec, ~/.local/bin/bright + 10
-bind = , XF86MonBrightnessDown, exec, ~/.local/bin/bright - 10
-
-# Alternative bindings (Ctrl + Alt + Arrow keys)
-bind = CTRL_ALT, Up, exec, ~/.local/bin/bright + 10
-bind = CTRL_ALT, Down, exec, ~/.local/bin/bright - 10
-
-# Fine control (5% increments)
-bind = SHIFT, XF86MonBrightnessUp, exec, ~/.local/bin/bright + 5
-bind = SHIFT, XF86MonBrightnessDown, exec, ~/.local/bin/bright - 5
+hyprctl monitors
 ```
 
 After adding the keybindings, reload your Hyprland config:
 ```bash
-hyprctl reload
+binde = CTRL, F1,  exec, ~/bin/bright -
+binde = CTRL, F2,  exec, ~/bin/bright +
 ```
 
 ## Troubleshooting

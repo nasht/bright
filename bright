@@ -22,7 +22,7 @@ fi
 get_active_display() {
     # Get active monitor name from hyprctl
     active_monitor=$(hyprctl monitors -j | jq -r '.[] | select(.focused == true) | .name')
-    
+
     # Map monitor names to ddcutil display numbers
     # You'll need to adjust these mappings based on your setup
     case "$active_monitor" in
